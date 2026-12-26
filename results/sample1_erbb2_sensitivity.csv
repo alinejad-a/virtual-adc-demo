@@ -1,0 +1,6 @@
+variant,regions,"no re-uptake, share >=120 nM","with re-uptake (D10), share >=120 nM",region order kept (Spearman with base),"range across regions, no re-uptake"
+"base: 5 mg/kg, 1e6 receptors, radius 8 um",12,0.426,0.905,1.0,0.17 to 0.72
+dose 1 mg/kg,12,0.167,0.189,0.86,0.04 to 0.35
+dose 10 mg/kg,12,0.595,1.0,0.99,0.26 to 0.89
+antigen 3e5 receptors,12,0.779,1.0,0.92,0.38 to 0.99
+vessel radius 4 um,12,0.278,0.547,0.97,0.10 to 0.54

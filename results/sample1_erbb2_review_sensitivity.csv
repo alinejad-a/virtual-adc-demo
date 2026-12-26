@@ -1,0 +1,16 @@
+setting,payload,ge120,ge500,median_nM
+"72 h, plasma half-life 60 h (as run)",D10,0.9052,0.3052,240.5323
+"72 h, plasma half-life 60 h (as run)",retained,0.6899,0.5637,952.9209
+"72 h, plasma half-life 60 h (as run)",slow efflux,0.6521,0.5181,602.516
+"72 h, plasma half-life 60 h (as run)",loss 3.94e-5,0.5109,0.3564,132.0047
+"72 h, plasma half-life 60 h (as run)",no re-uptake,0.4257,0.2648,59.8462
+"7 days, plasma half-life 150 h",D10,0.9583,0.3238,271.0463
+"7 days, plasma half-life 150 h",retained,0.7488,0.6446,2306.3245
+"7 days, plasma half-life 150 h",slow efflux,0.6885,0.5622,937.5375
+"7 days, plasma half-life 150 h",loss 3.94e-5,0.5238,0.3726,155.349
+"7 days, plasma half-life 150 h",no re-uptake,0.4389,0.2764,66.4477
+"7 days, 150 h, T-DM1 binding and processing rates",D10,0.9932,0.5668,623.1688
+"7 days, 150 h, T-DM1 binding and processing rates",retained,0.9531,0.9,15041.1721
+"7 days, 150 h, T-DM1 binding and processing rates",slow efflux,0.9333,0.8516,6891.8693
+"7 days, 150 h, T-DM1 binding and processing rates",loss 3.94e-5,0.7967,0.6,847.2632
+"7 days, 150 h, T-DM1 binding and processing rates",no re-uptake,0.6839,0.4163,336.1735

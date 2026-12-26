@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Same tumour, two payloads</title>
+<meta name="description" content="A published antibody-drug conjugate transport model run on the real cell positions of public breast cancer sections. Compare two payloads on the same tissue. Simulation only.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Same tumour, same target, two payloads">
+<meta property="og:description" content="A published ADC transport model run on the real cell positions of public breast cancer sections. Compare two payloads on the same tissue. Simulation only.">
+<meta property="og:url" content="https://alinejad-a.github.io/virtual-adc-demo/">
+<meta property="og:image" content="https://alinejad-a.github.io/virtual-adc-demo/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600&family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: two views of one tissue side by side, everything else quiet around them. Colours borrow from an H&E slide: eosin pink for cells below the threshold, hematoxylin violet for cells above it. */
+:root{--glass:#F5F6FA;--panel:#FFFFFF;--ink:#1B1830;--muted:#5E5A78;--rule:#D9DAE6;--stroma:#C4C6D4;--vessel:#0A7F74;
+  --lo-near:#F3A9C6;--lo-far:#B01660;--hi-near:#A99DEB;--hi-far:#281E78;--t0:#EE7FAE;--t5:#9A4FB0;--t1:#2B2180;
+  --display:'Literata',Georgia,'Times New Roman',serif;--ui:'Atkinson Hyperlegible Next','Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--glass:#131220;--panel:#1B1A2B;--ink:#ECEAF6;--muted:#A5A1BF;--rule:#34324A;--stroma:#4A4962;--vessel:#3FD0BF;
+  --lo-near:#8E3D66;--lo-far:#FF9CC6;--hi-near:#5B50B0;--hi-far:#CFC9FF;--t0:#7C2C58;--t5:#9B63C6;--t1:#D2CCFF}}
+:root[data-theme="dark"]{color-scheme:dark;--glass:#131220;--panel:#1B1A2B;--ink:#ECEAF6;--muted:#A5A1BF;--rule:#34324A;--stroma:#4A4962;--vessel:#3FD0BF;
+  --lo-near:#8E3D66;--lo-far:#FF9CC6;--hi-near:#5B50B0;--hi-far:#CFC9FF;--t0:#7C2C58;--t5:#9B63C6;--t1:#D2CCFF}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--glass);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5}
+main{max-width:1120px;margin:0 auto;padding:40px 20px 64px;display:flex;flex-direction:column;gap:36px}
+h1,h2{font-family:var(--display);font-weight:500;text-wrap:balance;margin:0}
+canvas{display:block;max-width:100%}
+:focus-visible{outline:2px solid var(--vessel);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+.top h1{font-size:clamp(2rem,5.2vw,3.4rem);line-height:1.08;letter-spacing:-0.012em}
+.top .lead{font-family:var(--display);font-size:clamp(1.12rem,2.1vw,1.4rem);line-height:1.42;max-width:38em;margin:18px 0 0}
+.top .lead b{font-weight:600;font-variant-numeric:tabular-nums}
+.top .def{color:var(--muted);max-width:66ch;margin:12px 0 0;font-size:.95rem}
+</style>
+<header class="top">
+  <h1>Same tumour, same target, two payloads</h1>
+  <p class="lead" id="lead">Loading the tissue.</p>
+  <p class="def">Reached means the peak payload concentration inside a cell is at or above the threshold in the 72 hours after one 5 mg/kg dose. Every number on this page is simulated on public tissue data. None of it is measured drug.</p>
+</header>
+
+<style>
+.controls{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;padding:16px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.controls .field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.controls label,.controls .lab{font-size:.84rem;color:var(--muted)}
+.controls select,.controls button,.step button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:7px 10px;max-width:100%}
+.controls button,.step button{cursor:pointer}
+.controls button:hover,.step button:hover{border-color:var(--muted)}
+.seg{display:flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--panel)}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{padding:7px 14px;font-size:1rem;color:var(--ink);cursor:pointer}
+.seg input:checked+label{background:var(--ink);color:var(--glass)}
+.seg input:focus-visible+label{outline:2px solid var(--vessel);outline-offset:-2px}
+.thr{flex:1 1 260px}
+.thr .row{display:flex;gap:12px;align-items:center}
+.thr input[type=range]{flex:1;min-width:120px;accent-color:var(--hi-far)}
+.thr output{font-variant-numeric:tabular-nums;font-weight:600;min-width:5.2em;text-align:right}
+</style>
+<section class="controls" aria-label="Settings">
+  <div class="field"><span class="lab">Tissue</span>
+    <div class="seg" role="radiogroup" aria-label="Tissue section">
+      <input type="radio" name="sec" id="sec0" value="0" checked><label for="sec0">Section 1</label>
+      <input type="radio" name="sec" id="sec1" value="1"><label for="sec1">Section 2</label>
+    </div>
+  </div>
+  <div class="field"><label for="payA">Left payload</label><select id="payA"></select></div>
+  <div class="field"><label for="payB">Right payload</label><select id="payB"></select></div>
+  <div class="field thr"><label for="thr">Threshold a cell must reach</label>
+    <div class="row"><input type="range" id="thr" min="-43" max="37" step="1" value="0"><output id="thrOut" for="thr">120 nM</output><button type="button" id="thrReset">Back to 120 nM</button></div>
+  </div>
+</section>
+
+<style>
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px 28px;position:relative;
+  grid-template-areas:"ha hb" "ma mb" "mk mk" "facts facts" "ca cb" "ck ck"}
+.side-head{align-self:end}
+.side-head h2{font-size:1.18rem;line-height:1.3}
+.side-head .big{margin:6px 0 0;color:var(--muted)}
+.side-head .big b{font-family:var(--display);font-weight:500;font-size:2.7rem;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums;margin-right:8px}
+.map,.cells{background:var(--panel);border:1px solid var(--rule);border-radius:4px;cursor:crosshair;width:100%}
+.key{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;font-size:.86rem;color:var(--muted)}
+.key .ramp{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.key canvas{border-radius:2px}
+.key i{display:inline-block;vertical-align:-2px;margin-right:6px}
+.dot{width:11px;height:11px;border-radius:50%}
+.ring{width:11px;height:11px;border-radius:50%;border:2px solid var(--hi-far)}
+.vring{width:13px;height:13px;border-radius:50%;border:2.5px solid var(--vessel)}
+.bar{display:inline-block;height:3px;background:var(--ink);vertical-align:middle;margin-right:6px}
+.facts{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:14px 0;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:start;justify-content:space-between}
+.facts h2{font-size:1.18rem;flex:1 1 100%}
+.facts dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 24px;margin:0;flex:1 1 560px}
+.facts dt{font-size:.82rem;color:var(--muted)}
+.facts dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+.facts dd small{font-weight:400;color:var(--muted);font-size:.82rem}
+.step{display:flex;flex-wrap:wrap;gap:8px}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--glass);font-size:.82rem;padding:5px 8px;border-radius:4px;z-index:5;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media (max-width:760px){.pair{grid-template-columns:1fr;grid-template-areas:"ha" "ma" "hb" "mb" "mk" "facts" "ca" "cb" "ck"}}
+</style>
+<section class="pair" aria-label="The two payloads on the same tissue">
+  <div class="side-head" style="grid-area:ha"><h2 id="nameA"></h2><p class="big"><b id="pctA"></b>of tumour cells reached</p></div>
+  <div class="side-head" style="grid-area:hb"><h2 id="nameB"></h2><p class="big"><b id="pctB"></b>of tumour cells reached</p></div>
+  <canvas class="map" id="mapA" style="grid-area:ma" tabindex="0" role="img"></canvas>
+  <canvas class="map" id="mapB" style="grid-area:mb" tabindex="0" role="img"></canvas>
+  <div class="key" style="grid-area:mk">
+    <span class="ramp">Share of the region's tumour cells reached: 0% <canvas id="rampT" width="120" height="10" style="width:120px;height:10px"></canvas> 100%</span>
+    <span>Each square is a 500 µm region. A bigger square holds more tumour cells.</span>
+    <span>Click a region, or focus a map and use the arrow keys.</span>
+  </div>
+  <div class="facts" style="grid-area:facts">
+    <h2 id="regTitle"></h2>
+    <dl id="facts"></dl>
+    <div class="step"><button type="button" id="prev">Region with lower reach</button><button type="button" id="next">Region with higher reach</button><button type="button" id="jump">Region where the two differ most</button></div>
+  </div>
+  <canvas class="cells" id="cellsA" style="grid-area:ca" role="img"></canvas>
+  <canvas class="cells" id="cellsB" style="grid-area:cb" role="img"></canvas>
+  <div class="key" style="grid-area:ck">
+    <span class="ramp">Peak payload in a tumour cell: <span id="rk0"></span> <canvas id="rampC" width="180" height="10" style="width:180px;height:10px"></canvas> <span id="rk1"></span></span>
+    <span><i class="ring"></i>tumour cell with no target transcripts</span>
+    <span><i class="dot" style="background:var(--stroma)"></i>other cell</span>
+    <span><i class="vring"></i>vessel, placed from endothelial transcripts</span>
+    <span><i class="bar" id="sbar"></i>100 µm</span>
+  </div>
+  <div id="tip" hidden></div>
+</section>
+
+<style>
+.plot h2,.notes h2{font-size:1.3rem;margin-bottom:8px}
+.plot .cap{color:var(--muted);margin:0 0 10px;max-width:70ch;font-size:.95rem}
+.plot .cap b{color:var(--ink);font-variant-numeric:tabular-nums}
+.plot canvas{width:100%;cursor:crosshair}
+.plot .key{margin-top:8px}
+.mA{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+.mB{width:11px;height:11px;border-radius:50%;border:2px solid var(--ink)}
+</style>
+<section class="plot">
+  <h2>Reach in each region against distance to the nearest vessel</h2>
+  <p class="cap" id="scCap"></p>
+  <canvas id="scatter" role="img" aria-label="Scatter plot of the share of tumour cells reached in each region against the median distance from its tumour cells to the nearest vessel"></canvas>
+  <div class="key"><span><i class="mA"></i><span id="lgA"></span></span><span><i class="mB"></i><span id="lgB"></span></span><span>The joined pair is the region shown above. Click a point to open its region.</span></div>
+</section>
+
+<style>
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:32px 56px}
+.notes p,.notes li{font-family:var(--display);font-size:1.02rem;line-height:1.6;max-width:66ch}
+.notes p{margin:0 0 12px}
+.notes ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:8px}
+.notes table{border-collapse:collapse;width:100%;font-size:.92rem;font-variant-numeric:tabular-nums}
+.notes th,.notes td{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+.notes th{font-weight:400;color:var(--muted)}
+.notes a{color:inherit;text-decoration-color:var(--muted);text-underline-offset:2px}
+.src li{font-family:var(--ui);font-size:.92rem;line-height:1.5}
+footer{border-top:1px solid var(--rule);padding-top:16px;color:var(--muted);font-size:.92rem}
+footer a{color:inherit}
+#fail{padding:16px;border:1px solid var(--lo-far);border-radius:6px}
+</style>
+<section class="notes">
+  <div>
+    <h2>What the simulation does</h2>
+    <p>Each section is cut into 500 µm regions. In each one, antibody-drug conjugate leaves the vessels, diffuses through the tissue, binds its target on tumour cells, is taken inside and releases its payload. The payload then moves on its own. It leaves through vessels and, if it can cross membranes, enters neighbouring cells.</p>
+    <p>The equations and rate constants are those of Burton and colleagues (2019). The solver that runs them on real cell positions is new. Target per cell follows the cell's <i>ERBB2</i> transcript count, scaled so that target-positive tumour cells average one million receptors. The 120 nM default is the cell-kill level Menezes and colleagues (2020) estimated for the payload of T-DM1.</p>
+    <p>Payloads that re-enter cells differ only in how fast they diffuse. Payloads that do not re-enter differ only in how fast the cell that released them loses them: never, as in the source paper; with a 58 hour half-life, the middle of the range Maass and colleagues (2016) measured for the T-DM1 payload; with a 5 hour half-life, the loss rate in the T-DM1 model of Menezes and colleagues; or with a 2 hour half-life, the rate the source model gives to payloads that re-enter.</p>
+  </div>
+  <div>
+    <h2>What it does not show</h2>
+    <ul>
+      <li>No real drug. The seven payloads are model variants and none is fitted to a named molecule.</li>
+      <li>No measured distribution. Nothing here has been compared with images of drug in tissue.</li>
+      <li>Vessels are placed where cells carry endothelial transcripts. In a blind reading of 80 positions on the section's H&amp;E image, a vessel was visible at 13 of 40 called vessels, none at 11, and 16 were unclear. At 40 control positions the counts were 1, 32 and 7. Nothing says which vessels carry blood.</li>
+      <li>The gap depends on the antibody as much as on the payload. With published T-DM1 binding and processing rates, a slower plasma decline and 7 days instead of 72 hours, 12 test regions gave 99% and 95% for the payload that re-enters and the one that stays, where the settings on this page give 91% and 69% for those regions.</li>
+      <li>RNA stands in for surface protein, and the model is flat. Vessels above and below the slice are missing.</li>
+      <li>The vessel rule moves the numbers. For the payload that re-enters cells and the one that leaves in 2 hours, a looser rule gave 96% and 51% in section 1 where the rule used here gives 91% and 36%.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Checks on the solver</h2>
+    <table>
+      <tr><th>Check</th><th>Result</th></tr>
+      <tr><td>Exact solution for one vessel in a cylinder of tissue</td><td>2.3% error on the 5 µm grid used here</td></tr>
+      <tr><td>Drug in equals drug accounted for</td><td>to 12 decimal places</td></tr>
+      <tr><td>A time step four times shorter, 120 s to 30 s</td><td>changes results by at most 0.19%</td></tr>
+      <tr><td>The 960 s step used on tissue, against a short one</td><td>changes per-cell results by at most 0.07%</td></tr>
+      <tr><td>Refining the grid from 5 µm to 1.25 µm</td><td>changes results by at most 3.6%</td></tr>
+      <tr><td>Higher dose, lower target density</td><td>deeper penetration, in order, at every step</td></tr>
+    </table>
+  </div>
+  <div>
+    <h2>Sources</h2>
+    <ul class="src">
+      <li>Model: <a href="https://doi.org/10.1208/s12248-019-0390-2">Burton, Bottino and Secomb 2019</a>, The AAPS Journal.</li>
+      <li>Threshold and one loss rate: <a href="https://doi.org/10.1208/s12248-019-0391-1">Menezes and colleagues 2020</a>, The AAPS Journal.</li>
+      <li>Measured efflux of the T-DM1 payload: <a href="https://doi.org/10.1208/s12248-016-9892-3">Maass and colleagues 2016</a>, The AAPS Journal.</li>
+      <li>Vessel geometry used in the checks: <a href="https://doi.org/10.1208/s12248-016-9940-z">Cilliers and colleagues 2016</a>, The AAPS Journal.</li>
+      <li>Tissue: 10x Genomics Xenium FFPE human breast cancer data, CC BY 4.0, described in <a href="https://doi.org/10.1038/s41467-023-43458-x">Janesick and colleagues 2023</a>, read from Zenodo record 18149456.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>Built by <a href="https://github.com/alinejad-a">Alireza Alinejad</a>. <span id="repo" hidden>The solver, method notes, the pharmacology review and every result table are in <a id="repoLink" href="#">the repository</a>.</span> An earlier demo: <a href="https://alinejad-a.github.io/target-dossier-demo/">a target dossier that rebuilds itself</a>.</footer>
+<p id="fail" hidden>The tissue data did not load. Keep the file data.js in the same folder as this page and reload.</p>
+</main>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  'use strict';
+  const REPO_URL = 'https://github.com/alinejad-a/virtual-adc-demo';   // the repository linked in the footer
+  const D = window.VADC, $ = id => document.getElementById(id);
+  if (!D) { $('fail').hidden = false; $('lead').textContent = ''; return; }
+  if (REPO_URL) { $('repo').hidden = false; $('repoLink').href = REPO_URL; }
+
+  const dec = s => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; };
+  const S = D.sections.map(s => ({
+    name: s.name, note: s.note, nx: s.nx, ny: s.ny, regions: s.regions, total: s.tumour_total,
+    X: dec(s.x), Y: dec(s.y), C: dec(s.c), BX: dec(s.bx), BY: dec(s.by),
+    P: Object.fromEntries(Object.entries(s.p).map(([k, v]) => [k, dec(v)])),
+    at: new Map(s.regions.map((r, n) => [r.i + ',' + r.j, n])),
+    nmax: Math.max(...s.regions.map(r => r.n)),
+    dvMed: median(s.regions.map(r => r.dv))
+  }));
+  const PAY = {
+    d10: { opt: 'Re-enters cells', verb: 're-enters cells' },
+    kept: { opt: 'Stays in the cell', verb: 'stays in the cell that released it' },
+    slow: { opt: 'Leaves slowly (58 h half-life), no re-entry', verb: 'leaves its cell with a 58 hour half-life and does not re-enter' },
+    loss5h: { opt: 'Leaves in hours (5 h half-life), no re-entry', verb: 'leaves its cell with a 5 hour half-life and does not re-enter' },
+    none: { opt: 'Leaves fast (2 h half-life), no re-entry', verb: 'leaves its cell with a 2 hour half-life and does not re-enter' },
+    d1: { opt: 'Re-enters cells, diffuses 10 times slower', verb: 're-enters cells and diffuses 10 times slower' },
+    d100: { opt: 'Re-enters cells, diffuses 10 times faster', verb: 're-enters cells and diffuses 10 times faster' }
+  };
+  const state = { s: 0, a: 'd10', b: 'kept', k: 0, r: -1 };
+
+  function median(v) { const a = v.slice().sort((x, y) => x - y), m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; }
+  const pct = v => Math.round(v * 100) + '%';
+  const pct1 = v => (v < 1 && v >= .995 ? (Math.floor(v * 1000) / 10).toFixed(1) : v > 0 && v < .005 ? (Math.ceil(v * 1000) / 10).toFixed(1) : Math.round(v * 100)) + '%';   // never round a partial share to all or none
+  const nM = k => { const v = 120 * Math.pow(10, k / 40); return (v >= 20 ? Math.round(v) : v.toFixed(1)) + ' nM'; };
+  const num = n => n.toLocaleString('en-US');
+
+  // share of tumour cells at or above the threshold, per region and pooled; q >= 128 + k means at or above 120*10^(k/40) nM
+  const memo = new Map();
+  function reach(si, p, k) {
+    const key = si + '|' + p + '|' + k; let r = memo.get(key); if (r) return r;
+    const s = S[si], q = s.P[p], cut = 128 + k, per = new Float32Array(s.regions.length); let tot = 0;
+    s.regions.forEach((g, m) => { let c = 0; for (let t = g.off, e = g.off + g.n; t < e; t++) if (q[t] >= cut) c++; per[m] = c / g.n; tot += c; });
+    r = { per, pooled: tot / s.total }; if (memo.size > 80) memo.clear(); memo.set(key, r); return r;
+  }
+  function spearman(x, y) {
+    const rank = v => { const o = Array.from(v, (a, i) => [a, i]).sort((p, q) => p[0] - q[0]), r = new Float64Array(v.length); for (let i = 0; i < o.length;) { let j = i; while (j + 1 < o.length && o[j + 1][0] === o[i][0]) j++; for (let t = i; t <= j; t++) r[o[t][1]] = (i + j) / 2 + 1; i = j + 1; } return r; };
+    const a = rank(x), b = rank(y), n = a.length, ma = (n + 1) / 2; let sab = 0, saa = 0, sbb = 0;
+    for (let i = 0; i < n; i++) { sab += (a[i] - ma) * (b[i] - ma); saa += (a[i] - ma) ** 2; sbb += (b[i] - ma) ** 2; }
+    return saa && sbb ? sab / Math.sqrt(saa * sbb) : NaN;
+  }
+
+  // colours come from the page's tokens, so both themes draw from one place
+  const T = {}; let uiFont = 'sans-serif';
+  function readTokens() {
+    const cs = getComputedStyle(document.documentElement);
+    ['glass', 'panel', 'ink', 'muted', 'rule', 'stroma', 'vessel', 'lo-near', 'lo-far', 'hi-near', 'hi-far', 't0', 't5', 't1'].forEach(n => { const x = parseInt(cs.getPropertyValue('--' + n).trim().slice(1), 16); T[n] = [x >> 16, (x >> 8) & 255, x & 255]; });
+    uiFont = cs.getPropertyValue('--ui').trim() || 'sans-serif';
+  }
+  const css = (c, a) => a === undefined ? `rgb(${c[0]},${c[1]},${c[2]})` : `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+  const mix = (a, b, t) => [0, 1, 2].map(i => Math.round(a[i] + (b[i] - a[i]) * t));
+  const tileColor = v => css(v < .5 ? mix(T.t0, T.t5, v * 2) : mix(T.t5, T.t1, (v - .5) * 2));
+  const decadeColor = d => css(d >= 0 ? mix(T['hi-near'], T['hi-far'], Math.min(d, 1)) : mix(T['lo-near'], T['lo-far'], Math.min(-d, 1)));
+  const cellLUT = k => Array.from({ length: 256 }, (_, q) => decadeColor((q + .5 - (128 + k)) / 40));
+
+  function fit(cv, w, h) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.style.height = h + 'px'; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); return g;
+  }
+
+  function drawMap(cv, p) {
+    const s = S[state.s], w = cv.clientWidth, tp = w / s.nx, g = fit(cv, w, Math.round(tp * s.ny)), R = reach(state.s, p, state.k);
+    s.regions.forEach((r, m) => {
+      const side = tp * (0.4 + 0.52 * Math.sqrt(r.n / s.nmax)), x = (r.i + .5) * tp - side / 2, y = (r.j + .5) * tp - side / 2;
+      g.fillStyle = tileColor(R.per[m]); g.fillRect(x, y, side, side);
+      if (m === state.r) { g.strokeStyle = css(T.ink); g.lineWidth = 2; g.strokeRect(r.i * tp + 1.5, r.j * tp + 1.5, tp - 3, tp - 3); }
+    });
+    cv._tp = tp;
+    const sel = s.regions[state.r];
+    cv.setAttribute('aria-label', `Map of ${s.name}, ${s.regions.length} regions, for a payload that ${PAY[p].verb}. ${pct(R.pooled)} of tumour cells reached. Selected region ${sel.i}, ${sel.j}: ${pct(R.per[state.r])} reached.`);
+  }
+
+  function drawCells(cv, p) {
+    const s = S[state.s], r = s.regions[state.r], w = cv.clientWidth, g = fit(cv, w, w), f = w / 250, q = s.P[p], L = cellLUT(state.k), TAU = 6.2832;
+    const rb = Math.max(1.1, f * 1.0), rt = Math.max(1.8, f * 1.75);
+    g.fillStyle = css(T.stroma);
+    for (let t = r.boff, e = r.boff + r.bn; t < e; t++) { g.beginPath(); g.arc(s.BX[t] * f, s.BY[t] * f, rb, 0, TAU); g.fill(); }
+    g.lineWidth = Math.max(1.1, rt * .5);
+    for (let t = r.off, e = r.off + r.n; t < e; t++) {
+      const col = q[t] ? L[q[t]] : css(T.stroma); g.beginPath();
+      if (s.C[t] === 0) { g.arc(s.X[t] * f, s.Y[t] * f, rt * .78, 0, TAU); g.strokeStyle = col; g.stroke(); }
+      else { g.arc(s.X[t] * f, s.Y[t] * f, rt, 0, TAU); g.fillStyle = col; g.fill(); }
+    }
+    for (const v of r.ves) {
+      g.beginPath(); g.arc(v[0] * f, v[1] * f, rt * 1.9, 0, TAU); g.lineWidth = rt * 1.5; g.strokeStyle = css(T.panel); g.stroke();
+      g.lineWidth = rt * .8; g.strokeStyle = css(T.vessel); g.stroke();
+    }
+    const R = reach(state.s, p, state.k);
+    cv.setAttribute('aria-label', `Cells of region ${r.i}, ${r.j} for a payload that ${PAY[p].verb}: ${pct(R.per[state.r])} of ${r.n} tumour cells reached, ${r.ves.length} vessels.`);
+    $('sbar').style.width = (w / 5) + 'px';
+  }
+
+  function drawRamps() {
+    let g = $('rampT').getContext('2d'); for (let x = 0; x < 120; x++) { g.fillStyle = tileColor(x / 119); g.fillRect(x, 0, 1, 10); }
+    g = $('rampC').getContext('2d'); for (let x = 0; x < 180; x++) { g.fillStyle = decadeColor((x - 89.5) / 72); g.fillRect(x, 0, 1, 10); }
+    g.fillStyle = css(T.panel); g.fillRect(89, 0, 2, 10);
+    $('rk0').textContent = nM(state.k - 40) + ' or less'; $('rk1').textContent = nM(state.k + 40) + ' or more, split at ' + nM(state.k);
+  }
+
+  let scGeo = null;
+  function drawScatter() {
+    const cv = $('scatter'), s = S[state.s], w = cv.clientWidth, h = w < 560 ? 250 : 330, g = fit(cv, w, h);
+    const A = reach(state.s, state.a, state.k).per, B = reach(state.s, state.b, state.k).per;
+    const m = { l: 44, r: 14, t: 12, b: 42 }, xmax = Math.ceil(Math.max(...s.regions.map(r => r.dv)) / 25) * 25, stepx = xmax > 200 ? 50 : 25;
+    const px = v => m.l + v / xmax * (w - m.l - m.r), py = v => h - m.b - v * (h - m.t - m.b);
+    g.font = `13px ${uiFont}`; g.textBaseline = 'middle'; g.lineWidth = 1;
+    for (let v = 0; v <= 1.001; v += .25) { g.strokeStyle = css(T.rule); g.beginPath(); g.moveTo(m.l, py(v) + .5); g.lineTo(w - m.r, py(v) + .5); g.stroke(); g.fillStyle = css(T.muted); g.textAlign = 'right'; g.fillText(pct(v), m.l - 8, py(v)); }
+    g.textAlign = 'center'; g.textBaseline = 'top';
+    for (let v = 0; v <= xmax; v += stepx) { g.fillStyle = css(T.muted); g.fillText(v, px(v), h - m.b + 8); }
+    g.fillText(w < 560 ? 'Median distance to the nearest vessel (µm)' : 'Median distance from the region\u2019s tumour cells to the nearest vessel (µm)', m.l + (w - m.l - m.r) / 2, h - 16);
+    g.fillStyle = css(T.muted, .55); s.regions.forEach((r, i) => { g.beginPath(); g.arc(px(r.dv), py(A[i]), 3.4, 0, 6.2832); g.fill(); });
+    g.strokeStyle = css(T.ink, .8); g.lineWidth = 1.5; s.regions.forEach((r, i) => { g.beginPath(); g.arc(px(r.dv), py(B[i]), 4.2, 0, 6.2832); g.stroke(); });
+    const r = s.regions[state.r], x = px(r.dv);
+    g.strokeStyle = css(T.vessel); g.lineWidth = 2; g.beginPath(); g.moveTo(x, py(A[state.r])); g.lineTo(x, py(B[state.r])); g.stroke();
+    g.fillStyle = css(T.vessel); g.beginPath(); g.arc(x, py(A[state.r]), 5.5, 0, 6.2832); g.fill();
+    g.fillStyle = css(T.panel); g.beginPath(); g.arc(x, py(B[state.r]), 6, 0, 6.2832); g.fill(); g.lineWidth = 2.5; g.stroke();
+    scGeo = { px, py, A, B };
+    const ra = spearman(s.regions.map(r => r.dv), A), rb = spearman(s.regions.map(r => r.dv), B), f = v => isNaN(v) ? 'undefined, every region is the same' : v.toFixed(2).replace('-', '\u2212');
+    $('scCap').innerHTML = `One point per region, ${s.regions.length} regions in ${s.name.toLowerCase()}. Rank correlation between reach and distance: <b>${f(ra)}</b> for the payload that ${PAY[state.a].verb}, <b>${f(rb)}</b> for the one that ${PAY[state.b].verb}.`;
+    $('lgA').textContent = PAY[state.a].opt + ' (left)'; $('lgB').textContent = PAY[state.b].opt + ' (right)';
+  }
+
+  function facts() {
+    const s = S[state.s], r = s.regions[state.r], A = reach(state.s, state.a, state.k).per, B = reach(state.s, state.b, state.k).per;
+    const rank = 1 + Array.from(B).filter(v => v > B[state.r]).length;
+    const row = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
+    $('regTitle').textContent = `Region (${r.i}, ${r.j}) of ${s.name.toLowerCase()}`;
+    $('facts').innerHTML =
+      row('Tumour cells', num(r.n)) +
+      row('Carry the target', pct1(r.pos)) +
+      row('Reached, left and right', `${pct1(A[state.r])} and ${pct1(B[state.r])}`) +
+      row('Rank by reach, right payload', `${rank}${ord(rank)} of ${s.regions.length}`) +
+      row('Median distance to a vessel', `${Math.round(r.dv)} µm <small>section median ${Math.round(s.dvMed)} µm</small>`) +
+      row('Target-negative cells with a positive cell within 25 µm', r.cov === null ? '<small>no target-negative cells here</small>' : pct1(r.cov));
+  }
+  const ord = n => (n % 100 > 10 && n % 100 < 14) ? 'th' : ['th', 'st', 'nd', 'rd', 'th', 'th', 'th', 'th', 'th', 'th'][n % 10];
+
+  function head() {
+    const s = S[state.s], A = reach(state.s, state.a, state.k), B = reach(state.s, state.b, state.k);
+    $('nameA').textContent = 'A payload that ' + PAY[state.a].verb; $('nameB').textContent = 'A payload that ' + PAY[state.b].verb;
+    $('pctA').textContent = pct(A.pooled); $('pctB').textContent = pct(B.pooled); $('thrOut').textContent = nM(state.k);
+    $('lead').innerHTML = state.a === state.b
+      ? `Both sides show the same payload. Pick a different one on the left or the right to compare.`
+      : `In ${s.name.toLowerCase()} (${s.note}), a payload that ${PAY[state.a].verb} reaches <b>${pct(A.pooled)}</b> of ${num(s.total)} tumour cells. One that ${PAY[state.b].verb} reaches <b>${pct(B.pooled)}</b>. The antibody, the dose and the tissue are identical.`;
+  }
+
+  function widest(k) {   // region of at least 200 tumour cells where the two payloads differ most
+    const s = S[state.s], A = reach(state.s, state.a, k).per, B = reach(state.s, state.b, k).per; let best = 0, bd = -1;
+    s.regions.forEach((r, i) => { const d = Math.abs(A[i] - B[i]) * (r.n >= 200 ? 1 : .01); if (d > bd) { bd = d; best = i; } }); return best;
+  }
+  function render() {
+    if (state.r < 0 || state.r >= S[state.s].regions.length) state.r = widest(state.k);
+    head(); drawMap($('mapA'), state.a); drawMap($('mapB'), state.b); facts(); drawCells($('cellsA'), state.a); drawCells($('cellsB'), state.b); drawRamps(); drawScatter();
+  }
+  let raf = 0; const later = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(render); };
+
+  // controls
+  for (const id of ['payA', 'payB']) { const el = $(id); for (const k of Object.keys(PAY)) el.add(new Option(PAY[k].opt, k)); }
+  function sync() { $('sec' + state.s).checked = true; $('payA').value = state.a; $('payB').value = state.b; $('thr').value = state.k; }
+  document.querySelectorAll('input[name=sec]').forEach(el => el.addEventListener('change', () => { state.s = +el.value; state.r = -1; later(); }));
+  $('payA').addEventListener('change', e => { state.a = e.target.value; later(); });
+  $('payB').addEventListener('change', e => { state.b = e.target.value; later(); });
+  $('thr').addEventListener('input', e => { state.k = +e.target.value; later(); });
+  $('thrReset').addEventListener('click', () => { state.k = 0; sync(); later(); });
+  $('jump').addEventListener('click', () => { state.r = widest(state.k); later(); });
+  function stepReach(dir) {
+    const B = reach(state.s, state.b, state.k).per, o = Array.from(B, (v, i) => i).sort((p, q) => B[p] - B[q] || p - q), at = o.indexOf(state.r);
+    state.r = o[Math.max(0, Math.min(o.length - 1, at + dir))]; later();
+  }
+  $('prev').addEventListener('click', () => stepReach(-1)); $('next').addEventListener('click', () => stepReach(1));
+
+  const tip = $('tip');
+  for (const [id, key] of [['mapA', 'a'], ['mapB', 'b']]) {
+    const cv = $(id), hit = e => { const b = cv.getBoundingClientRect(), s = S[state.s]; return s.at.get(Math.floor((e.clientX - b.left) / cv._tp) + ',' + Math.floor((e.clientY - b.top) / cv._tp)); };
+    cv.addEventListener('click', e => { const m = hit(e); if (m !== undefined) { state.r = m; later(); } });
+    cv.addEventListener('mousemove', e => {
+      const m = hit(e); if (m === undefined) { tip.hidden = true; return; }
+      const r = S[state.s].regions[m]; tip.textContent = `Region (${r.i}, ${r.j}): ${pct(reach(state.s, state[key], state.k).per[m])} of ${num(r.n)} tumour cells reached`;
+      tip.hidden = false; tip.style.left = Math.min(e.clientX + 14, window.innerWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = (e.clientY + 14) + 'px';
+    });
+    cv.addEventListener('mouseleave', () => { tip.hidden = true; });
+    cv.addEventListener('keydown', e => {
+      const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!d) return; e.preventDefault();
+      const s = S[state.s], r = s.regions[state.r];
+      for (let n = 1; n < 20; n++) { const m = s.at.get((r.i + d[0] * n) + ',' + (r.j + d[1] * n)); if (m !== undefined) { state.r = m; later(); break; } }
+    });
+  }
+  $('scatter').addEventListener('click', e => {
+    if (!scGeo) return; const b = e.currentTarget.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; let best = -1, bd = 196;
+    S[state.s].regions.forEach((r, i) => { for (const v of [scGeo.A[i], scGeo.B[i]]) { const d = (scGeo.px(r.dv) - x) ** 2 + (scGeo.py(v) - y) ** 2; if (d < bd) { bd = d; best = i; } } });
+    if (best >= 0) { state.r = best; later(); }
+  });
+
+  // redraw on resize, on theme change and once the fonts are in
+  const retheme = () => { readTokens(); later(); };
+  new ResizeObserver(later).observe(document.querySelector('.pair'));
+  new MutationObserver(retheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', retheme);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(later);
+
+  function start(saved) {
+    if (saved && typeof saved === 'object') {
+      if (saved.s === 0 || saved.s === 1) state.s = saved.s;
+      if (PAY[saved.a]) state.a = saved.a; if (PAY[saved.b]) state.b = saved.b;
+      if (Number.isInteger(saved.k) && saved.k >= -43 && saved.k <= 37) state.k = saved.k;
+      if (Number.isInteger(saved.r)) state.r = saved.r;
+    }
+    readTokens(); sync(); render();
+  }
+  start({});
+})();
+</script>
+</body>
+</html>

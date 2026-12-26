@@ -1,0 +1,81 @@
+id,x_um,y_um,vessel_seen_yes_no_unsure,reader,group
+1,6203.4,4261.2,no,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",control
+2,3633.6,1325.7,unsure,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",called vessel
+3,287.8,1911.0,yes,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",called vessel
+4,3745.8,2765.1,no,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",control
+5,1775.5,168.3,unsure,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",control
+6,3377.6,1968.3,no,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",control
+7,828.0,203.1,yes,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",control
+8,1849.7,2525.0,no,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",control
+9,42.6,2923.1,unsure,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",called vessel
+10,3875.0,3501.6,unsure,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",control
+11,7174.8,55.0,no,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",called vessel
+12,331.1,3904.3,no,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",control
+13,289.2,5017.1,yes,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",called vessel
+14,7000.6,1276.6,no,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",control
+15,5735.1,4405.7,no,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",control
+16,2742.2,3217.1,unsure,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",called vessel
+17,4718.6,4674.6,unsure,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",called vessel
+18,5963.1,2778.6,unsure,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",called vessel
+19,183.1,2277.6,unsure,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",called vessel
+20,5339.4,306.0,no,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",called vessel
+21,3575.4,3230.6,no,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",control
+22,2612.3,1988.4,unsure,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",called vessel
+23,7189.0,3030.1,unsure,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",control
+24,1654.0,3452.7,no,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",control
+25,410.3,3242.2,yes,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",called vessel
+26,3133.8,4296.8,no,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",control
+27,4475.6,190.8,no,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",control
+28,2881.9,2931.2,unsure,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",control
+29,4375.8,4399.5,yes,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",called vessel
+30,555.2,1400.0,no,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",control
+31,985.7,717.5,no,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",control
+32,5165.6,1267.2,no,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",control
+33,856.8,344.0,no,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",control
+34,642.9,110.7,no,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",control
+35,1671.0,424.4,no,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",control
+36,5751.6,1829.2,yes,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",called vessel
+37,3670.9,1256.4,no,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",control
+38,6348.8,2835.2,unsure,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",called vessel
+39,650.4,1022.0,no,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",control
+40,5775.9,4414.3,no,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",control
+41,2349.2,1103.0,no,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",control
+42,6304.0,4281.7,no,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",control
+43,7249.0,3106.5,yes,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",called vessel
+44,7380.4,2149.8,unsure,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",called vessel
+45,6664.0,3892.0,unsure,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",called vessel
+46,6842.2,3993.2,yes,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",called vessel
+47,4090.6,5022.0,no,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",control
+48,6147.2,3609.3,no,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",control
+49,7321.7,3114.1,yes,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",called vessel
+50,3678.8,4317.3,no,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",control
+51,1213.1,4839.8,no,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",control
+52,389.8,43.1,no,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",called vessel
+53,6010.5,4646.6,yes,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",called vessel
+54,6776.8,3942.2,no,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",called vessel
+55,833.1,1273.6,unsure,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",called vessel
+56,3656.5,4215.7,unsure,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",control
+57,7279.0,5129.9,no,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",control
+58,6882.5,3010.2,no,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",control
+59,3589.0,2496.6,no,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",control
+60,228.4,2738.7,no,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",called vessel
+61,6797.7,1176.3,no,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",called vessel
+62,5815.5,5071.5,no,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",control
+63,2537.6,1728.6,yes,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",called vessel
+64,4182.4,3586.0,yes,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",called vessel
+65,4062.7,2751.0,yes,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",called vessel
+66,174.1,5140.1,unsure,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",called vessel
+67,2042.1,1338.1,no,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",called vessel
+68,315.5,5360.7,unsure,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",called vessel
+69,6939.1,1250.2,no,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",control
+70,112.8,4066.2,unsure,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",called vessel
+71,7451.0,4999.7,no,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",called vessel
+72,4266.1,632.7,unsure,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",called vessel
+73,2299.3,5023.7,no,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",called vessel
+74,6362.1,3642.5,no,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",control
+75,189.9,1953.1,no,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",called vessel
+76,2172.6,2764.3,unsure,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",control
+77,6480.6,1081.1,no,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",called vessel
+78,4821.5,2901.0,unsure,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",control
+79,7030.7,2369.7,unsure,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",called vessel
+80,1248.7,3899.2,yes,"not a pathologist; 64 um H&E patches at 0.3 um per pixel, read blind to the key",called vessel
