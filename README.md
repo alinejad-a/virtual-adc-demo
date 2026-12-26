@@ -6,6 +6,8 @@ with the antibody, the dose and the tissue held fixed, how much does the payload
 
 **Live demo:** https://alinejad-a.github.io/virtual-adc-demo/
 
+[![In simulation, a payload that re-enters cells reaches 91% of the tumour cells of one tissue section, and a payload that stays in the cell reaches 59%](docs/preview.png)](https://alinejad-a.github.io/virtual-adc-demo/)
+
 Built by Alireza Alinejad. Companion to [target-dossier-demo](https://github.com/alinejad-a/target-dossier-demo).
 
 Everything here is simulation. Nothing is measured drug, and no payload is fitted to a named molecule.
@@ -120,3 +122,11 @@ numbers for the two payloads they share. `fetch` and a full `run` were not repea
 
 No raw data is included here. `docs/data.js` holds derived values only: cell positions within each region,
 the target transcript count, and simulated payload.
+
+## Licence
+
+The code and the page are under the MIT licence, see `LICENSE`. The derived values in `docs/data.js` and `results/`,
+and the H&E cut-outs in `results/vessel_check_patches_*.png`, come from the sources above and keep their terms: CC BY 4.0
+for the Xenium data and for the H&E image. The model equations are those of Burton, Bottino and Secomb (2019); cite their paper for the model.
+
+To cite this work, use the "Cite this repository" button on GitHub or the file `CITATION.cff`.
