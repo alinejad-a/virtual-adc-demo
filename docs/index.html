@@ -239,7 +239,7 @@ footer a{color:inherit}
   function median(v) { const a = v.slice().sort((x, y) => x - y), m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; }
   const pct = v => Math.round(v * 100) + '%';
   const pct1 = v => (v < 1 && v >= .995 ? (Math.floor(v * 1000) / 10).toFixed(1) : v > 0 && v < .005 ? (Math.ceil(v * 1000) / 10).toFixed(1) : Math.round(v * 100)) + '%';   // never round a partial share to all or none
-  const nM = k => { const v = 120 * Math.pow(10, k / 40); return (v >= 20 ? Math.round(v) : v.toFixed(1)) + ' nM'; };
+  const nM = k => { const v = 120 * Math.pow(10, k / 40); return (v >= 20 ? Math.round(v) : +v.toFixed(1)) + ' nM'; };
   const num = n => n.toLocaleString('en-US');
 
   // share of tumour cells at or above the threshold, per region and pooled; q >= 128 + k means at or above 120*10^(k/40) nM
